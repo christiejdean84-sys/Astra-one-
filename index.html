@@ -1,0 +1,162 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra One Bridge 32 — Natural Voice</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+<script>
+AFRAME.registerComponent('walk',{
+init:function(){
+this.x=0;this.y=0;
+this.el.addEventListener('thumbstickmoved',e=>{
+this.x=e.detail.x;this.y=e.detail.y;
+});
+},
+tick:function(t,dt){
+const rig=document.querySelector('#rig');
+const cam=document.querySelector('#head');
+const p=rig.object3D.position;
+const q=cam.object3D.getWorldQuaternion(new THREE.Quaternion());
+const f=new THREE.Vector3(0,0,-1).applyQuaternion(q);
+f.y=0;f.normalize();
+const r=new THREE.Vector3(-f.z,0,f.x);
+const speed=Math.min(dt,50)*0.0015;
+p.addScaledVector(f,Math.abs(this.y)>0.15?-this.y*speed:0);
+p.addScaledVector(r,Math.abs(this.x)>0.15?this.x*speed:0);
+p.x=Math.max(-5,Math.min(5,p.x));
+p.z=Math.max(-4,Math.min(4,p.z));
+}
+});
+AFRAME.registerComponent('stars',{
+init:function(){
+const a=[];
+for(let i=0;i<1800;i++){
+const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(95);
+a.push(v.x,v.y,v.z);
+}
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+this.el.setObject3D('mesh',new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.18})));
+}
+});
+</script>
+<a-scene background="color:#000008">
+<a-entity stars></a-entity>
+<a-light type="ambient" intensity="0.65"></a-light>
+<a-light type="hemisphere" color="#ffffff" ground-color="#77798b" intensity="0.65"></a-light>
+<a-light type="directional" position="-3 4 3" color="#fff4e9" intensity="0.85"></a-light>
+<a-light type="directional" position="3 3 -3" color="#d5dfff" intensity="0.55"></a-light>
+<a-light type="point" position="0 3 0" intensity="1" color="#aaaaff"></a-light>
+<a-box position="0 -.1 0" width="12" height=".2" depth="10" color="#34394d"></a-box>
+<a-box position="0 4 0" width="12" height=".2" depth="10" color="#182036"></a-box>
+<a-box position="-6 2 0" width=".2" height="4" depth="10" color="#20283e"></a-box>
+<a-box position="6 2 0" width=".2" height="4" depth="10" color="#20283e"></a-box>
+<a-box position="0 2 5" width="12" height="4" depth=".2" color="#20283e"></a-box>
+<a-box position="0 .45 -5" width="12" height=".9" depth=".2" color="#263348"></a-box>
+<a-box position="0 3.65 -5" width="12" height=".7" depth=".2" color="#263348"></a-box>
+<a-box position="-4 2 -5" width=".15" height="4" depth=".2" color="#778899"></a-box>
+<a-box position="4 2 -5" width=".15" height="4" depth=".2" color="#778899"></a-box>
+<a-box position="-5.8 3 0" width=".08" height=".08" depth="10" material="shader:flat;color:#b044ff"></a-box>
+<a-box position="5.8 3 0" width=".08" height=".08" depth="10" material="shader:flat;color:#b044ff"></a-box>
+<a-cylinder position="0 .2 1" radius="1.2" height=".4" color="#555b70"></a-cylinder>
+<a-box position="0 .65 1" width="1" height=".3" depth=".9" color="#202438"></a-box>
+<a-box position="0 1.25 1.45" width="1" height="1.2" depth=".2" color="#202438"></a-box>
+<a-box position="-.65 .95 1" width=".25" height=".2" depth=".9" color="#8899aa"></a-box>
+<a-box position=".65 .95 1" width=".25" height=".2" depth=".9" color="#8899aa"></a-box>
+<a-box position="-2.7 .55 -3" width="3" height="1.1" depth="1.2" color="#28344a"></a-box>
+<a-box position="2.7 .55 -3" width="3" height="1.1" depth="1.2" color="#28344a"></a-box>
+<a-box position="-2.7 1.13 -3" width="2.8" height=".05" depth="1" material="shader:flat;color:#22bbdd"></a-box>
+<a-box position="2.7 1.13 -3" width="2.8" height=".05" depth="1" material="shader:flat;color:#aa44ff"></a-box>
+<a-text value="NAVIGATION" position="-2.7 1.4 -3" align="center" color="#ffffff"></a-text>
+<a-text value="OPERATIONS" position="2.7 1.4 -3" align="center" color="#ffffff"></a-text>
+<a-text value="ASTRA ONE" position="0 3.6 -4.85" align="center" width="10" color="#99ddff"></a-text>
+<a-sphere position="0 1 -35" radius="9" color="#346ac9"></a-sphere>
+<a-torus position="0 1 -35" rotation="70 15 20" radius="13" radius-tubular=".25" color="#aabbee"></a-torus>
+<a-entity id="rig" position="0 0 3">
+<a-camera id="head" position="0 1.6 0" wasd-controls-enabled="false"></a-camera>
+<a-entity oculus-touch-controls="hand:left" walk></a-entity>
+<a-entity oculus-touch-controls="hand:right"></a-entity>
+</a-entity>
+<a-entity id="astra" position="3 0 -1"></a-entity>
+</a-scene>
+<div id="loadStatus" style="position:fixed;bottom:15px;left:10px;color:white;background:#222;padding:8px;z-index:9999">Loading Astra…</div><script>
+(()=>{
+const panel=document.createElement('div');panel.style='position:fixed;top:12px;left:12px;z-index:99999;background:#241838;color:white;padding:12px;border-radius:10px;font:16px sans-serif;max-width:85vw';
+panel.innerHTML='<input id="access30" type="password" placeholder="Private access code" aria-label="Private access code"><br><button id="mic29">Test microphone</button> <button id="talk26">Start / stop hands-free</button> <button id="audio27">Test voice</button> <input id="type26" placeholder="Or type a message" aria-label="Message"><button id="send26">Send</button><div id="voice26" role="status">Prototype 32 — natural voice (access code required)</div>';document.body.append(panel);
+const status=panel.querySelector('#voice26'),input=panel.querySelector('#type26');const scene=document.querySelector('a-scene');
+const hud=document.createElement('a-text');hud.setAttribute('position','0 -0.42 -1.25');hud.setAttribute('align','center');hud.setAttribute('width','1.65');hud.setAttribute('color','#ffffff');hud.setAttribute('value','Right trigger: toggle hands-free');document.querySelector('#head').append(hud);
+function show(t){status.textContent=t;hud.setAttribute('value',t);}
+let voiceContext=null,voiceSource=null;
+function unlockVoice(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!voiceContext)voiceContext=new AC();if(voiceContext.state!=='running')voiceContext.resume().catch(()=>{});}catch(e){}}
+// Unlock audio from real user gestures before asynchronous AI requests.
+window.addEventListener('pointerdown',unlockVoice,true);
+window.addEventListener('keydown',unlockVoice,true);
+scene.addEventListener('enter-vr',unlockVoice);
+async function reply(t,audio,audioError){
+ show('Astra: '+t);speaking=true;stopRecognition();
+ let timer;
+ try{
+  if(!audio)throw Error(audioError||'No speech audio received');
+  if(!voiceContext||voiceContext.state!=='running')throw Error('Audio locked — tap the page before entering VR');
+  const bytes=Uint8Array.from(atob(audio),c=>c.charCodeAt(0));
+  const decoded=await voiceContext.decodeAudioData(bytes.buffer);
+  await new Promise((resolve,reject)=>{
+   const source=voiceContext.createBufferSource();voiceSource=source;source.buffer=decoded;source.connect(voiceContext.destination);
+   source.onended=resolve;timer=setTimeout(()=>{try{source.stop();}catch(e){}reject(Error('Playback timed out'));},(decoded.duration+5)*1000);source.start();
+  });
+ }catch(e){show('Astra: '+t+' (voice: '+e.message+')');}
+ finally{clearTimeout(timer);voiceSource=null;speaking=false;scheduleListen();}
+}
+let busy=false;const history=[];
+async function respond(t){if(busy)return;const code=panel.querySelector('#access30').value;if(!code){show('Enter your private access code outside VR first.');return;}busy=true;stopRecognition();show('Astra is thinking…');try{const r=await fetch('/.netlify/functions/astra',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,message:t,history:history.slice(-8)})});const d=await r.json();if(!r.ok)throw Error(d.error||'Connection failed');history.push({role:'user',content:t},{role:'assistant',content:d.reply});if(history.length>8)history.splice(0,history.length-8);await reply(d.reply,d.audio,d.audioError);}catch(e){show('AI connection: '+e.message);}finally{busy=false;scheduleListen();}}
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;let active=false,rec=null,handsFree=false,speaking=false,restartTimer=null;
+function stopRecognition(){clearTimeout(restartTimer);if(rec){const old=rec;rec=null;active=false;try{old.abort();}catch(e){}}}
+function scheduleListen(){clearTimeout(restartTimer);if(handsFree&&!busy&&!speaking&&!active)restartTimer=setTimeout(listen,800);}
+function toggleHandsFree(){unlockVoice();if(handsFree){handsFree=false;stopRecognition();show('Hands-free off. Right trigger to restart.');return;}if(!panel.querySelector('#access30').value){show('Enter your private access code outside VR first.');return;}handsFree=true;listen();}
+function listen(){if(!handsFree||active||busy||speaking)return;if(!Recognition){handsFree=false;show('Speech recognition unavailable on this browser. Use typed messages.');return;}try{const r=new Recognition();rec=r;r.lang='en-GB';r.interimResults=false;r.continuous=false;let received=false;r.onstart=()=>{if(rec===r)show('Listening… Right trigger to stop');};r.onresult=e=>{if(rec!==r||received||!handsFree)return;received=true;const t=e.results[0][0].transcript.trim();if(t)respond(t);};r.onerror=e=>{if(rec!==r)return;if(e.error==='no-speech'||e.error==='aborted')return;handsFree=false;show('Microphone: '+e.error+' — right trigger to retry');};r.onend=()=>{if(rec!==r)return;rec=null;active=false;scheduleListen();};active=true;r.start();}catch(e){rec=null;active=false;handsFree=false;show('Voice unavailable: '+e.message);}}
+window.addEventListener('pagehide',()=>{handsFree=false;stopRecognition();});
+const audio27=new Audio('./astra27.wav');audio27.preload='auto';function testVoice27(){handsFree=false;stopRecognition();show('Astra: Welcome aboard, Commander.');audio27.currentTime=0;audio27.play().catch(e=>show('Audio test failed: '+e.message));}panel.querySelector('#mic29').onclick=async()=>{let stream,ctx;const button=panel.querySelector('#mic29');button.disabled=true;handsFree=false;stopRecognition();try{show('Allow microphone access if asked.');if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone API unavailable');stream=await navigator.mediaDevices.getUserMedia({audio:true});ctx=new AudioContext();await ctx.resume();const source=ctx.createMediaStreamSource(stream);const analyser=ctx.createAnalyser();source.connect(analyser);const samples=new Float32Array(analyser.fftSize);let peak=0;const start=performance.now();await new Promise(resolve=>{function sample(){analyser.getFloatTimeDomainData(samples);let sum=0;for(const v of samples)sum+=v*v;const rms=Math.sqrt(sum/samples.length);peak=Math.max(peak,rms);show('Speak now — mic level '+Math.round(rms*1000));if(performance.now()-start<5000)requestAnimationFrame(sample);else resolve();}sample();});show('Microphone test: '+(peak>.01?'Sound detected':'Very little sound detected')+' — peak '+Math.round(peak*1000));}catch(e){show('Microphone error: '+e.name+' '+e.message);}finally{if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();button.disabled=false;}};panel.querySelector('#audio27').onclick=testVoice27;panel.querySelector('#talk26').onclick=toggleHandsFree;panel.querySelector('#send26').onclick=()=>{unlockVoice();if(input.value.trim())respond(input.value.trim());input.value='';};input.addEventListener('keydown',e=>{if(e.key==='Enter')panel.querySelector('#send26').click();});document.querySelector('[oculus-touch-controls="hand:right"]').addEventListener('triggerdown',toggleHandsFree);scene.addEventListener('enter-vr',()=>panel.hidden=true);scene.addEventListener('exit-vr',()=>{panel.hidden=false;handsFree=false;stopRecognition();});
+})();
+</script><script type="module">import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const status=document.getElementById('loadStatus');async function asset(name){const r=await fetch('./'+name);if(!r.ok)throw Error('Asset missing: '+name);return (await r.text()).trim();}try{const data={"Walking": await asset('walking.b64')}; data.Idle=await asset('idle.b64'); const loader=new FBXLoader();function parse(name){const raw=atob(data[name]);const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));return loader.parse(bytes.buffer,'');}const model=parse('Walking');let surfaceSide=THREE.DoubleSide;const savedWeights=new Map();model.traverse(o=>{if(o.isSkinnedMesh){const w=o.geometry.attributes.skinWeight;if(w)savedWeights.set(o,w.array.slice());}});const originalGLTF=await new GLTFLoader().parseAsync(Uint8Array.from(atob(await asset('model.b64')),c=>c.charCodeAt(0)).buffer,'');let sourceMesh;originalGLTF.scene.traverse(o=>{if(o.isMesh)sourceMesh=o;});if(!sourceMesh)throw Error('Original mesh missing');const originalMaterial=sourceMesh.material.clone();originalMaterial.metalness=0;originalMaterial.roughness=.94;originalMaterial.side=THREE.DoubleSide;
+const originalMap=originalMaterial.map;
+let transferred=0;
+model.traverse(o=>{if(!o.isSkinnedMesh)return;const old=o.geometry;const src=sourceMesh.geometry.index?sourceMesh.geometry.toNonIndexed():sourceMesh.geometry.clone();const p=old.attributes.position,q=src.attributes.position;const u=old.attributes.uv,t=src.attributes.uv;if(!u||!t)throw Error('Missing UV coordinates');
+// Match original vertices to rigged vertices by position and UV, accounting for unit scale.
+old.computeBoundingBox();src.computeBoundingBox();const ob=old.boundingBox,sb=src.boundingBox;const os=ob.getSize(new THREE.Vector3()),ss=sb.getSize(new THREE.Vector3());const oc=ob.getCenter(new THREE.Vector3()),sc=sb.getCenter(new THREE.Vector3());
+const key=(x,y,z)=>[x,y,z].map(v=>Math.round(v*10000)).join(',');const buckets=new Map();for(let i=0;i<p.count;i++){const k=key((p.getX(i)-oc.x)/os.y,(p.getY(i)-oc.y)/os.y,(p.getZ(i)-oc.z)/os.y);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(i);}
+const ids=new Uint16Array(q.count*4),weights=new Float32Array(q.count*4);const si=old.attributes.skinIndex,sw=old.attributes.skinWeight;let misses=0;for(let i=0;i<q.count;i++){const x=(q.getX(i)-sc.x)/ss.y,y=(q.getY(i)-sc.y)/ss.y,z=(q.getZ(i)-sc.z)/ss.y;let candidates=buckets.get(key(x,y,z));if(!candidates){candidates=[];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const v=buckets.get(key(x+dx/10000,y+dy/10000,z+dz/10000));if(v)candidates.push(...v);}}if(!candidates.length){misses++;continue;}let j=candidates[0],best=Infinity;for(const k of candidates){const d=(u.getX(k)-t.getX(i))**2+(u.getY(k)-(1-t.getY(i)))**2;if(d<best){best=d;j=k;}}for(let k=0;k<4;k++){ids[i*4+k]=si.array[j*4+k];weights[i*4+k]=sw.array[j*4+k];}q.setXYZ(i,x*os.y+oc.x,y*os.y+oc.y,z*os.y+oc.z);}
+if(misses){src.dispose();throw Error('Rig transfer could not match '+misses+' vertices; original files preserved');}src.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));src.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));// Smooth existing normals across coincident vertices, without changing skin weights or UVs.
+// Preserve authored hard edges: average only compatible normals at coincident vertices.
+const normals=src.attributes.normal;if(normals){const bucketsN=new Map();const original=normals.array.slice();for(let i=0;i<q.count;i++){const k=key((q.getX(i)-sc.x)/ss.y,(q.getY(i)-sc.y)/ss.y,(q.getZ(i)-sc.z)/ss.y);if(!bucketsN.has(k))bucketsN.set(k,[]);bucketsN.get(k).push(i);}for(const indices of bucketsN.values()){for(const i of indices){const x=original[i*3],y=original[i*3+1],z=original[i*3+2];let a=new THREE.Vector3();for(const j of indices){const u=original[j*3],v=original[j*3+1],w=original[j*3+2];if(x*u+y*v+z*w>.75){a.x+=u;a.y+=v;a.z+=w;}}if(a.lengthSq()>0){a.normalize();normals.setXYZ(i,a.x,a.y,a.z);}}}normals.needsUpdate=true;}
+// Prototype 25: localized chest contour adjustment; preserve hip deformation.
+// Preserve vertex order, UVs, skin indices and skin weights.
+const shapeNormal=src.attributes.normal;
+const deform=(x,y,z)=>{
+ const h=Math.exp(-(((y-.065)/.155)**2)); // replaced below for JS unary exponent syntax
+ const lateral=Math.exp(-((x/.25)**2));
+ const rear=1/(1+Math.exp((z+.025)/.035));
+ const chest=Math.exp(-(((y-.32)/.085)**2));
+ const front=1/(1+Math.exp(-(z-.025)/.035));
+ const bust=Math.exp(-(((Math.abs(x)-.09)/.10)**2));
+ return new THREE.Vector3(x*(1+.23*h*lateral),y,z-.075*h*lateral*rear+.046*chest*front*bust);
+};
+const eps=.0001;
+for(let i=0;i<q.count;i++){
+ const x=(q.getX(i)-oc.x)/os.y*ss.y+sc.x;
+ const y=(q.getY(i)-oc.y)/os.y*ss.y+sc.y;
+ const z=(q.getZ(i)-oc.z)/os.y*ss.y+sc.z;
+ const a=deform(x,y,z);
+ if(shapeNormal){
+ const dx=deform(x+eps,y,z).sub(deform(x-eps,y,z)).multiplyScalar(.5/eps);
+ const dy=deform(x,y+eps,z).sub(deform(x,y-eps,z)).multiplyScalar(.5/eps);
+ const dz=deform(x,y,z+eps).sub(deform(x,y,z-eps)).multiplyScalar(.5/eps);
+ const m=new THREE.Matrix3().set(dx.x,dy.x,dz.x,dx.y,dy.y,dz.y,dx.z,dy.z,dz.z).invert().transpose();
+ const n=new THREE.Vector3().fromBufferAttribute(shapeNormal,i).applyMatrix3(m).normalize();shapeNormal.setXYZ(i,n.x,n.y,n.z);
+ }
+ q.setXYZ(i,(a.x-sc.x)/ss.y*os.y+oc.x,(a.y-sc.y)/ss.y*os.y+oc.y,(a.z-sc.z)/ss.y*os.y+oc.z);
+}
+q.needsUpdate=true;if(shapeNormal)shapeNormal.needsUpdate=true;
+src.computeBoundingBox();src.computeBoundingSphere();o.geometry=src;o.normalizeSkinWeights();savedWeights.set(o,src.attributes.skinWeight.array.slice());o.material=originalMaterial.clone();o.frustumCulled=false;transferred+=q.count;});if(!transferred)throw Error('No rigged mesh found');
+
+const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(await asset('texture.b64')),c=>c.charCodeAt(0))],{type:'image/png'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();const ctx=canvas.getContext('2d');const im=ctx.getImageData(0,0,canvas.width,canvas.height);const pixels=new Uint8ClampedArray(im.data);const stride=canvas.width*4;for(let y=1;y<canvas.height-1;y++){for(let x=1;x<canvas.width-1;x++){const i=y*stride+x*4;for(let c=0;c<3;c++){const j=i+c;im.data[j]=pixels[j]+.12*(4*pixels[j]-pixels[j-4]-pixels[j+4]-pixels[j-stride]-pixels[j+stride]);}}}ctx.putImageData(im,0,0);originalMap.image=canvas;originalMap.anisotropy=Math.min(8,document.querySelector("a-scene").renderer.capabilities.getMaxAnisotropy());originalMap.minFilter=THREE.LinearMipmapLinearFilter;originalMap.magFilter=THREE.LinearFilter;originalMap.needsUpdate=true;
+const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());const group=new THREE.Group();group.add(model);const scale=1.7/size.y;group.scale.setScalar(scale);group.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+const mixer=new THREE.AnimationMixer(model);const clip=model.animations[0].clone();for(const track of clip.tracks){if(/hips.*position/i.test(track.name)){for(let i=3;i<track.values.length;i+=3){track.values[i]=track.values[0];track.values[i+2]=track.values[2];}}}const idleModel=parse('Idle');if(!idleModel.animations.length)throw Error('Idle animation missing');const idleClip=idleModel.animations[0].clone();const walkTracks=new Set(clip.tracks.map(t=>t.name));idleClip.tracks=idleClip.tracks.filter(t=>walkTracks.has(t.name));if(!idleClip.tracks.length)throw Error('Idle skeleton does not match walking skeleton');for(const track of idleClip.tracks){if(/hips.*position/i.test(track.name)){const walk=clip.tracks.find(t=>t.name===track.name);if(walk)for(let i=0;i<track.values.length;i+=3){track.values[i]=walk.values[0];track.values[i+2]=walk.values[2];}}}const idleAction=mixer.clipAction(idleClip);mixer.clipAction(clip).play();mixer.update(0);group.updateMatrixWorld(true);const posed=new THREE.Box3();const v=new THREE.Vector3();model.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(let i=0;i<o.geometry.attributes.position.count;i++){o.getVertexPosition(i,v);posed.expandByPoint(v.applyMatrix4(o.matrixWorld));}}});if(Number.isFinite(posed.min.y))group.position.y-=posed.min.y;
+const el=document.getElementById('astra');if(!el.hasLoaded)await new Promise(r=>el.addEventListener('loaded',r,{once:true}));// Bridge the module Three.js object into A-Frame's own Object3D hierarchy.
+const hostGroup=new AFRAME.THREE.Group();hostGroup.add(group);el.setObject3D('mesh',hostGroup);let phase=0;let near=false;const action=mixer.existingAction(clip);const scene=el.sceneEl;scene.addEventListener('enter-vr',()=>status.hidden=true);scene.addEventListener('exit-vr',()=>status.hidden=false);const player=new AFRAME.THREE.Vector3();const npc=new AFRAME.THREE.Vector3();const target=new AFRAME.THREE.Quaternion();const axis=new AFRAME.THREE.Vector3(0,1,0);const driver={tick:function(t,ms){const dt=Math.min(ms/1000,.05);if(!Number.isFinite(dt)||dt<=0)return;document.querySelector('#head').object3D.getWorldPosition(player);el.object3D.getWorldPosition(npc);const dx=player.x-npc.x,dz=player.z-npc.z;const distance=Math.hypot(dx,dz);const wasNear=near;near=near?distance<2.2:distance<1.6;if(near!==wasNear){const from=near?action:idleAction;const to=near?idleAction:action;to.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();from.crossFadeTo(to,.3,false);}mixer.update(dt);if(near){target.setFromAxisAngle(axis,Math.atan2(dx,dz));}else{phase=(phase+dt*.65)%4;el.object3D.position.x=phase<2?3-phase:1+phase-2;target.setFromAxisAngle(axis,phase<2?-Math.PI/2:Math.PI/2);}el.object3D.quaternion.slerp(target,Math.min(1,dt*6));}};AFRAME.registerComponent('astra-motion-24',driver);el.setAttribute('astra-motion-24','');status.textContent='Astra loaded — VR walking + idle / mesh contour test 24';}catch(e){status.textContent='Astra load error: '+e.message;console.error(e);}
+</script></body></html>
